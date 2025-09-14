@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vigenère Cipher Tool</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #6366f1;
+      --bg: #f0f4f8;
+      --text: #1f2937;
+      --light: #ffffff;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: var(--light);
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .container {
+      margin: 30px;
+      max-width: 800px;
+      width: 100%;
+      background-color: var(--light);
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    label {
+      font-weight: bold;
+      margin-top: 20px;
+      display: block;
+      color: var(--text);
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+
+    textarea {
+      min-height: 120px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    button:hover {
+      background-color: var(--secondary);
+    }
+
+    input[type="file"] {
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    footer {
+      margin: 40px 0 20px;
+      font-size: 14px;
+      color: #888;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🔐 Vigenère Cipher Tool</h1>
+  </header>
+
+  <div class="container">
+    <label for="keyInput">Encryption Key (letters only):</label>
+    <input type="text" id="keyInput" placeholder="Enter encryption key...">
+
+    <label for="inputText">Input Text:</label>
+    <textarea id="inputText" placeholder="Enter plaintext or ciphertext here..."></textarea>
+
+    <div class="buttons">
+      <button onclick="encrypt()">Encrypt</button>
+      <button onclick="decrypt()">Decrypt</button>
+      <button onclick="downloadOutput()">Download Output</button>
+      <label>
+        <input type="file" id="fileInput" accept=".txt" onchange="loadFile()" />
+      </label>
+    </div>
+
+    <label for="outputText">Output Text:</label>
+    <textarea id="outputText" readonly placeholder="Result will appear here..."></textarea>
+  </div>
+  <script>
+    function vigenereCipher(text, key, isEncrypting) {
+      key = key.toUpperCase().replace(/[^A-Z]/g, "");
+      let result = "";
+      let keyIndex = 0;
+
+      for (let i = 0; i < text.length; i++) {
+        let char = text[i];
+        if (/[a-zA-Z]/.test(char)) {
+          const isUpper = char === char.toUpperCase();
+          const base = isUpper ? 65 : 97;
+          const charCode = char.charCodeAt(0) - base;
+          const shift = key.charCodeAt(keyIndex % key.length) - 65;
+          const shifted = isEncrypting
+            ? (charCode + shift) % 26
+            : (charCode - shift + 26) % 26;
+          result += String.fromCharCode(shifted + base);
+          keyIndex++;
+        } else {
+          result += char;
+        }
+      }
+      return result;
+    }
+
+    function encrypt() {
+      const key = document.getElementById("keyInput").value;
+      const text = document.getElementById("inputText").value;
+      if (!key) return alert("Please enter a valid key.");
+      document.getElementById("outputText").value = vigenereCipher(text, key, true);
+    }
+
+    function decrypt() {
+      const key = document.getElementById("keyInput").value;
+      const text = document.getElementById("inputText").value;
+      if (!key) return alert("Please enter a valid key.");
+      document.getElementById("outputText").value = vigenereCipher(text, key, false);
+    }
+
+    function loadFile() {
+      const file = document.getElementById("fileInput").files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById("inputText").value = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadOutput() {
+      const text = document.getElementById("outputText").value;
+      const blob = new Blob([text], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vigenere_output.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+
+</body>
+</html>
